@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>링크 하나로 여는 미니 카세트</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#101418;color:#f5f1e8;font-family:system-ui,sans-serif;padding:20px}
+.card{width:min(430px,100%);background:#1b2129;border:1px solid #39434f;border-radius:24px;padding:24px;box-shadow:0 24px 60px #0008}
+h1{font-size:22px;margin:0 0 6px}p{color:#b9c2cc;line-height:1.55;margin:0 0 18px}
+.tape{background:linear-gradient(145deg,#f3e5c3,#d9bd83);color:#2b2114;border-radius:16px;padding:18px}
+.label{background:#fff8e8;border-radius:10px;padding:10px 12px;font-weight:700;display:flex;justify-content:space-between}
+.window{margin:16px 8px;background:#241a12;border-radius:999px;padding:18px;display:flex;justify-content:space-between;align-items:center}
+.reel{width:74px;height:74px;border-radius:50%;background:radial-gradient(circle,#eee 0 18%,#6b4b28 19% 34%,#eee 35% 42%,#3a2a1a 43%);position:relative}
+.reel:after{content:"";position:absolute;inset:8px;border-radius:50%;background:repeating-conic-gradient(#fff 0 12deg,transparent 12deg 60deg);opacity:.85}
+.playing .reel{animation:spin 1.4s linear infinite}.playing .reel.r{animation-duration:.8s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bars{display:flex;gap:5px;align-items:end;height:54px;margin:18px 2px 4px}
+.bar{flex:1;background:#ffb340;border-radius:4px 4px 0 0;height:18%}
+.playing .bar{animation:eq .55s ease-in-out infinite alternate}
+.bar:nth-child(2n){animation-delay:.12s}.bar:nth-child(3n){animation-delay:.24s}
+@keyframes eq{from{height:14%}to{height:96%}}
+button{width:100%;border:0;border-radius:14px;padding:15px;font-size:17px;font-weight:800;background:#ffb340;color:#241a08;cursor:pointer}
+small{display:block;color:#8f9aa6;line-height:1.5;margin-top:14px}
+</style></head><body>
+<main class="card" id="card">
+<h1>링크 하나로 여는 미니 카세트</h1>
+<p>서버도, 설치도 없이 이 파일 하나가 브라우저에서 바로 돌아가는 예시예요. GitHub Pages에 올리면 dust-ridge처럼 링크만으로 열립니다.</p>
+<section class="tape">
+<div class="label"><span>MyTape Demo</span><span id="time">00:00</span></div>
+<div class="window"><div class="reel"></div><div class="reel r"></div></div>
+<div class="bars"><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+</section>
+<p></p>
+<button id="btn">▶ 재생해 보기</button>
+<small>이 데모는 소리 파일 없이 화면 움직임만 보여줘요. 실제 게임·앱 소개·다운로드 페이지도 같은 방식으로 만들 수 있습니다.</small>
+</main>
+<script>
+let on=false,sec=0,timer;
+const card=document.getElementById('card'),btn=document.getElementById('btn'),time=document.getElementById('time');
+btn.onclick=()=>{on=!on;card.classList.toggle('playing',on);btn.textContent=on?'■ 멈추기':'▶ 재생해 보기';
+clearInterval(timer);if(on)timer=setInterval(()=>{sec++;time.textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')},1000)};
+</script></body></html>
