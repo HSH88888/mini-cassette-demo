@@ -32,6 +32,12 @@ button:disabled{opacity:.55;cursor:wait}
 #playerWrap{margin-top:16px;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/9;display:none}
 #playerWrap.show{display:block}
 #playerWrap iframe{width:100%;height:100%;border:0;display:block}
+#rack{margin-top:20px}#rack h2{font-size:16px;margin:0 0 4px}#rack p{font-size:13px;margin:0 0 10px}
+#rackList{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#rackList li{display:flex;gap:10px;align-items:center;background:linear-gradient(145deg,#f3e5c3,#d9bd83);color:#2b2114;border-radius:12px;padding:10px 12px;cursor:pointer}
+#rackList .spine{flex:1;min-width:0;font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rackList .del{flex:none;background:#2b2114;color:#f3e5c3;border-radius:8px;padding:6px 10px;font-size:13px}
+#rackEmpty{color:#8f9aa6;font-size:14px}
 small{display:block;color:#8f9aa6;line-height:1.5;margin-top:14px}
 a{color:#ffb340}
 </style></head><body>
@@ -54,6 +60,12 @@ a{color:#ffb340}
 <input id="paste" type="text" placeholder="검색이 안 되면 유튜브 링크 붙여넣기" autocomplete="off">
 <button type="submit">재생</button>
 </form>
+<section id="rack">
+<h2>📼 내 테이프 랙</h2>
+<p>재생한 곡이 이 폰에 테이프로 쌓여요. 눌러서 다시 재생하세요.</p>
+<div id="rackEmpty">아직 테이프가 없어요. 곡을 재생하면 여기에 쌓입니다.</div>
+<ul id="rackList"></ul>
+</section>
 <small>검색은 공개 Piped 서버를 거쳐요. 그 서버가 죽으면 검색이 안 될 수 있고, 그때는 유튜브 링크를 붙여넣으면 됩니다. 일부 영상은 유튜브 정책상 외부 재생이 막혀 있어요.</small>
 </main>
 <script src="https://www.youtube.com/iframe_api"></script>
@@ -64,6 +76,27 @@ resultsEl=document.getElementById('results'),timeEl=document.getElementById('tim
 nowTitle=document.getElementById('nowTitle'),playerWrap=document.getElementById('playerWrap'),
 searchBtn=document.getElementById('searchBtn');
 let player=null,apiReady=false,pendingId=null,timer=null;
+const rackList=document.getElementById('rackList'),rackEmpty=document.getElementById('rackEmpty');
+function loadRack(){try{return JSON.parse(localStorage.getItem('miniCassetteRack')||'[]')}catch(e){return[]}}
+function saveRack(r){try{localStorage.setItem('miniCassetteRack',JSON.stringify(r.slice(0,50)))}catch(e){}}
+function renderRack(){
+  const r=loadRack();rackList.innerHTML='';rackEmpty.style.display=r.length?'none':'block';
+  for(const tape of r){
+    const li=document.createElement('li');
+    const s=document.createElement('span');s.className='spine';s.textContent='📼 '+tape.title;
+    const del=document.createElement('button');del.className='del';del.type='button';del.textContent='빼기';
+    del.onclick=e=>{e.stopPropagation();saveRack(loadRack().filter(t=>t.id!==tape.id));renderRack()};
+    li.append(s,del);
+    li.onclick=()=>{play(tape.id,tape.title);playerWrap.scrollIntoView({behavior:'smooth',block:'center'})};
+    rackList.append(li);
+  }
+}
+function addToRack(id,title){
+  if(!id||!title||title==='붙여넣은 영상')return;
+  const r=loadRack().filter(t=>t.id!==id);
+  r.unshift({id,title});saveRack(r);renderRack();
+}
+renderRack();
 
 window.onYouTubeIframeAPIReady=()=>{apiReady=true;if(pendingId)play(pendingId)};
 
@@ -75,6 +108,7 @@ function setPlaying(on){
 }
 function play(id,title){
   if(title)nowTitle.textContent=title;
+  addToRack(id,title);
   playerWrap.classList.add('show');
   statusEl.textContent='';
   if(!apiReady){pendingId=id;return}
